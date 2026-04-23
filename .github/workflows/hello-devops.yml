@@ -1,0 +1,68 @@
+name:  DevOps CI Pipeline
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  greet:
+    name: Pipeline Kickoff
+    runs-on: ubuntu-latest
+    steps:
+      - name:  Welcome Message
+        run: |
+          echo "================================"
+          echo "  DevOps Git Playground Pipeline"
+          echo "  Triggered by: ${{ github.actor }}"
+          echo "  Branch: ${{ github.ref_name }}"
+          echo "  Date: $(date)"
+          echo "================================"
+
+  validate:
+    name:  Validate Project Files
+    runs-on: ubuntu-latest
+    needs: greet
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name:  Check Required Files
+        run: |
+          FILES=(
+            "README.md"
+            "git-commands/cheatsheet.md"
+            "branching-strategy/gitflow-notes.md"
+            "labs/merge-conflict-practice/README.md"
+          )
+          ALL_GOOD=true
+          for FILE in "${FILES[@]}"; do
+            if [ -f "$FILE" ]; then
+              echo "   Found: $FILE"
+            else
+              echo "   Missing: $FILE"
+              ALL_GOOD=false
+            fi
+          done
+          if [ "$ALL_GOOD" = true ]; then
+            echo " All files present!"
+          else
+            echo " Some files are missing!"
+            exit 1
+          fi
+
+  summary:
+    name:  Pipeline Summary
+    runs-on: ubuntu-latest
+    needs: [greet, validate]
+    steps:
+      - name: 🏁 Final Summary
+        run: |
+          echo "================================"
+          echo "   Pipeline completed!"
+          echo "  Repo: ${{ github.repository }}"
+          echo "  Actor: ${{ github.actor }}"
+          echo "================================"
